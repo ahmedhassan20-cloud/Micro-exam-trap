@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>PM502 Interactive Revision Hub — Pharmacy Platform</title>
+<style>
+  :root {
+    --navy: #0f172a;
+    --navy2: #1e293b;
+    --teal: #0f766e;
+    --teal-dark: #115e59;
+    --teal-soft: #e6f4f1;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --border-soft: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --green: #15803d;
+    --green-soft: #dcfce7;
+    --red: #b91c1c;
+    --red-soft: #fee2e2;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
+    --blue: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --purple: #6d28d9;
+    --purple-soft: #f3e8ff;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .topbar {
+    background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+    color: #fff;
+    padding: 14px 16px;
+    box-shadow: 0 3px 14px rgba(0,0,0,0.2);
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #99f6e4;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .brand-title { font-size: 19px; font-weight: 900; }
+  .brand-sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; direction: ltr; text-align: right; }
+  .top-pill-stats {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .top-stat {
+    background: rgba(15, 23, 42, 0.45);
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 5px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+  .top-stat strong { color: #5eead4; }
+
+  /* 4 Main Hub Tabs */
+  .hub-nav-wrap {
+    background: #fff;
+    border-bottom: 1px solid var(--border-soft);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .hub-nav {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(170px, 1fr));
+    gap: 8px;
+    overflow-x: auto;
+  }
+  .hub-tab {
+    background: #f8fafc;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 9px 12px;
+    cursor: pointer;
+    text-align: right;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .hub-tab:hover { border-color: var(--teal); background: #f0fdfa; }
+  .hub-tab.active {
+    background: var(--teal-soft);
+    border-color: var(--teal);
+    box-shadow: 0 0 0 2px rgba(15,118,110,0.16);
+  }
+  .hub-tab-title { font-size: 13.5px; font-weight: 800; color: var(--navy); }
+  .hub-tab.active .hub-tab-title { color: var(--teal-dark); }
+  .hub-tab-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .container {
+    max-width: 1180px;
+    margin: 18px auto 60px;
+    padding: 0 14px;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Reusable Cards & Controls */
+  .section-head {
+    background: var(--card);
+    border: 1px solid var(--border-soft);
+    border-right: 5px solid var(--teal);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .section-head h2 { margin: 0 0 3px; font-size: 17px; color: var(--navy); }
+  .section-head p { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .sub-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+  .pill {
+    background: #fff;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy2);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+  .pill:hover { border-color: var(--teal); color: var(--teal-dark); }
+  .pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-teal:hover { background: var(--teal-dark); }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-amber { background: #d97706; color: #fff; }
+  .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  /* ===== TAB 1: STERILIZATION LAB & NUMBERS ===== */
+  .case-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .case-tag {
+    background: var(--teal-soft);
+    color: var(--teal-dark);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 8px;
+    direction: ltr;
+  }
+  .case-item {
+    direction: ltr;
+    text-align: left;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--navy);
+    background: #f8fafc;
+    border: 1.5px solid var(--border-soft);
+    border-left: 5px solid var(--teal);
+    padding: 13px 15px;
+    border-radius: 11px;
+    margin-bottom: 10px;
+  }
+  .case-hint {
+    direction: ltr;
+    text-align: left;
+    font-size: 12.5px;
+    color: #92400e;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    padding: 7px 11px;
+    border-radius: 9px;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .case-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    direction: ltr;
+  }
+  .case-opt {
+    background: #f8fafc;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 11px;
+    padding: 11px 13px;
+    text-align: left;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--navy);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+  .case-opt:hover { border-color: var(--teal); background: #f0fdfa; }
+  .case-opt.correct { border-color: var(--green); background: var(--green-soft); color: #14532d; }
+  .case-opt.wrong { border-color: var(--red); background: var(--red-soft); color: #7f1d1d; }
+  .feedback-box {
+    margin-top: 12px;
+    background: var(--blue-soft);
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid var(--blue);
+    border-radius: 10px;
+    padding: 12px 14px;
+    direction: ltr;
+    text-align: left;
+    font-size: 13.5px;
+  }
+
+  /* Flashcards */
+  .fc-stage {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .flashcard {
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    border: 2px solid var(--teal);
+    border-radius: 18px;
+    min-height: 220px;
+    padding: 24px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(15, 118, 110, 0.1);
+    transition: transform 0.18s ease, background 0.18s ease;
+    direction: ltr;
+    user-select: none;
+  }
+  .flashcard.flipped {
+    background: linear-gradient(145deg, #0f172a 0%, #134e4a 100%);
+    color: #fff;
+    border-color: #14b8a6;
+  }
+  .fc-cat {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 11px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal-dark);
+    margin-bottom: 12px;
+  }
+  .flashcard.flipped .fc-cat { background: rgba(255,255,255,0.16); color: #99f6e4; }
+  .fc-main {
+    font-size: 20px;
+    font-weight: 900;
+    white-space: pre-line;
+    line-height: 1.5;
+  }
+  .flashcard.flipped .fc-main { font-size: 17px; font-weight: 700; color: #f8fafc; }
+  .fc-tap { font-size: 12px; color: var(--muted); margin-top: 14px; direction: rtl; }
+  .flashcard.flipped .fc-tap { color: #94a3b8; }
+  .fc-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  /* ===== TAB 2: VISUAL INDICATORS LAB ===== */
+  .vi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+  .vi-card {
+    background: var(--card);
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 15px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .vi-head { direction: ltr; text-align: left; }
+  .vi-title { font-size: 15.5px; font-weight: 900; color: var(--navy); }
+  .vi-cat { font-size: 11.5px; font-weight: 700; color: var(--teal-dark); }
+  .vi-preview {
+    height: 76px;
+    border-radius: 12px;
+    border: 2px solid rgba(15,23,42,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    direction: ltr;
+    text-align: center;
+    padding: 8px;
+  }
+  .vi-toggle-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .vi-toggle {
+    border: 1.5px solid var(--border-soft);
+    background: #f8fafc;
+    border-radius: 9px;
+    padding: 6px 8px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--navy);
+  }
+  .vi-toggle.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .vi-note {
+    font-size: 12.5px;
+    color: var(--muted);
+    direction: ltr;
+    text-align: left;
+    background: #f8fafc;
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+
+  /* Speed Bio Indicator Table/Game */
+  .bio-table-wrap { overflow-x: auto; direction: ltr; }
+  .clean-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 600px;
+  }
+  .clean-table th {
+    background: var(--navy);
+    color: #fff;
+    padding: 9px 11px;
+    text-align: left;
+  }
+  .clean-table td {
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--border-soft);
+    text-align: left;
+    vertical-align: top;
+  }
+  .clean-table tr:nth-child(even) { background: #f8fafc; }
+
+  /* ===== TAB 3: INTERACTIVE BACTERIAL CELL MAP ===== */
+  .cell-layout {
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .svg-card {
+    background: var(--card);
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+  .cell-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+  .hotspot {
+    cursor: pointer;
+    transition: opacity 0.15s ease, filter 0.15s ease;
+  }
+  .hotspot:hover { opacity: 0.9; filter: brightness(1.06); }
+  .hotspot.active-zone { filter: drop-shadow(0 0 8px rgba(15, 118, 110, 0.7)); }
+  .zone-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .zone-detail-card {
+    background: var(--card);
+    border: 2px solid var(--teal);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .zd-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .zd-title-ar { font-size: 16px; font-weight: 900; color: var(--navy); }
+  .zd-title-en { font-size: 13.5px; font-weight: 800; color: var(--teal-dark); direction: ltr; text-align: left; margin-bottom: 8px; }
+  .zd-badge {
+    background: var(--teal-soft);
+    color: var(--teal-dark);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    direction: ltr;
+  }
+  .zd-summary {
+    direction: ltr;
+    text-align: left;
+    font-size: 13px;
+    color: #334155;
+    background: #f8fafc;
+    border-left: 4px solid var(--teal);
+    padding: 9px 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .zd-group {
+    direction: ltr;
+    text-align: left;
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 11px 13px;
+    margin-bottom: 10px;
+    background: #ffffff;
+  }
+  .zd-group h4 { margin: 0 0 6px; font-size: 13.5px; color: var(--navy); }
+  .zd-group ul { margin: 0; padding-left: 18px; font-size: 13px; color: #334155; }
+  .zd-group li { margin-bottom: 5px; }
+
+  /* ===== TAB 4: SPORICIDAL RADAR, TRAPS & COMPARISONS ===== */
+  .radar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 11px;
+  }
+  .radar-card {
+    background: #fff;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 12px 14px;
+    direction: ltr;
+    text-align: left;
+  }
+  .radar-card.r-yes { border-left: 5px solid var(--green); }
+  .radar-card.r-no { border-left: 5px solid var(--red); }
+  .radar-card.r-cond { border-left: 5px solid #d97706; }
+  .radar-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+  .radar-name { font-size: 14px; font-weight: 800; color: var(--navy); }
+  .r-pill { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .r-pill-yes { background: var(--green-soft); color: var(--green); }
+  .r-pill-no { background: var(--red-soft); color: var(--red); }
+  .r-pill-cond { background: var(--amber-soft); color: var(--amber); }
+  .radar-detail { font-size: 12.5px; color: var(--muted); }
+
+  .trap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 12px;
+  }
+  .trap-card {
+    background: #fff;
+    border: 1.5px solid #fde68a;
+    border-left: 5px solid #d97706;
+    border-radius: 12px;
+    padding: 13px 15px;
+    direction: ltr;
+    text-align: left;
+    box-shadow: var(--shadow);
+  }
+  .trap-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    background: #fef3c7;
+    color: #92400e;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+  .trap-title { font-size: 14.5px; font-weight: 800; color: var(--navy); margin-bottom: 5px; }
+  .trap-body { font-size: 13px; color: #334155; }
+
+  .search-input {
+    width: 100%;
+    padding: 9px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 13.5px;
+    margin-bottom: 12px;
+    font-family: inherit;
+    background: #fff;
+  }
+  .comp-card {
+    background: #fff;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .comp-card h3 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: var(--teal-dark);
+    direction: ltr;
+    text-align: left;
+  }
+
+  @media (max-width: 860px) {
+    .hub-nav { grid-template-columns: repeat(2, 1fr); }
+    .cell-layout { grid-template-columns: 1fr; }
+    .case-options { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .hub-nav { grid-template-columns: 1fr 1fr; padding: 8px 10px; gap: 6px; }
+    .hub-tab { padding: 7px 9px; }
+    .hub-tab-title { font-size: 12px; }
+    .hub-tab-sub { font-size: 10.5px; }
+    .brand-title { font-size: 16.5px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <div class="brand-row">
+        <span class="badge">PM502</span>
+        <span class="brand-title">المعمل والمراجعة التفاعلية — Pharmaceutical Microbiology</span>
+      </div>
+      <div class="brand-sub">Pharmacy Platform — Learn it, practice it, ice it (All 11 Lectures Visual &amp; High-Yield Hub)</div>
+    </div>
+    <div class="top-pill-stats">
+      <div class="top-stat">حالات عملية: <strong>14</strong></div>
+      <div class="top-stat">كروت أرقام: <strong>21</strong></div>
+      <div class="top-stat">مؤشرات بصرية: <strong>11</strong></div>
+      <div class="top-stat">مطبّات امتحان: <strong>17</strong></div>
+    </div>
+  </div>
+</header>
+
+<nav class="hub-nav-wrap">
+  <div class="hub-nav">
+    <button class="hub-tab active" data-tab="tab1" type="button">
+      <div class="hub-tab-title">1. مختبر التعقيم والأرقام</div>
+      <div class="hub-tab-sub">اختار طريقة التعقيم + Flashcards</div>
+    </button>
+    <button class="hub-tab" data-tab="tab2" type="button">
+      <div class="hub-tab-title">2. المختبر البصري للمؤشرات</div>
+      <div class="hub-tab-sub">تغيّر الألوان + جدول الـ Indicators</div>
+    </button>
+    <button class="hub-tab" data-tab="tab3" type="button">
+      <div class="hub-tab-title">3. خريطة الخلية والمضادات</div>
+      <div class="hub-tab-sub">اضغط على الهدف واعرف الأدوية والمقاومة</div>
+    </button>
+    <button class="hub-tab" data-tab="tab4" type="button">
+      <div class="hub-tab-title">4. الخُدع والمقارنات الذهبية</div>
+      <div class="hub-tab-sub">رادار Sporicidal + المطبّات + الجداول</div>
+    </button>
+  </div>
+</nav>
+
+<main class="container">
+
+  <!-- ==================== TAB 1 ==================== -->
+  <section id="tab1" class="panel active">
+    <div class="section-head">
+      <div>
+        <h2>مختبر اختيار طريقة التعقيم ومصيدة الأرقام (Lectures 1–6)</h2>
+        <p>تدرّب على اختيار طريقة التعقيم المناسبة لكل مستحضر صيدلي مع سبب رفض باقي الطرق، وثبّت كل أرقام المنهج بالكروت السريعة.</p>
+      </div>
+      <div class="sub-tabs" style="margin:0;">
+        <button class="pill active" data-t1mode="cases" type="button">محاكي حالات التعقيم (14 حالة)</button>
+        <button class="pill" data-t1mode="cards" type="button">كروت حفظ الأرقام (21 كارت)</button>
+      </div>
+    </div>
+
+    <div id="t1CasesView">
+      <div class="card">
+        <div class="case-meta">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span id="caseCounter" class="case-tag">Case 1 / 14</span>
+            <span id="caseCat" class="case-tag" style="background:#f1f5f9;color:#334155;"></span>
+            <span id="caseScoreBadge" class="case-tag" style="background:#dcfce7;color:#15803d;">Score: 0 / 0</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="showHintBtn" class="btn btn-outline btn-sm" type="button">تلميح (Hint)</button>
+            <button id="prevCaseBtn" class="btn btn-outline btn-sm" type="button">السابق</button>
+            <button id="nextCaseBtn" class="btn btn-teal btn-sm" type="button">الحالة التالية</button>
+          </div>
+        </div>
+        <div id="caseItemText" class="case-item"></div>
+        <div id="caseHintText" class="case-hint"></div>
+        <div id="caseOptionsWrap" class="case-options"></div>
+        <div id="caseFeedbackWrap" class="feedback-box" style="display:none;"></div>
+      </div>
+    </div>
+
+    <div id="t1CardsView" style="display:none;">
+      <div id="fcCatPills" class="sub-tabs"></div>
+      <div class="fc-stage">
+        <div id="flashcardBox" class="flashcard" role="button" tabindex="0">
+          <div id="fcCat" class="fc-cat"></div>
+          <div id="fcMain" class="fc-main"></div>
+          <div id="fcTap" class="fc-tap">اضغط على الكارت لقلبه وعرض الأرقام الدقيقة</div>
+        </div>
+        <div class="fc-controls">
+          <button id="fcPrevBtn" class="btn btn-outline btn-sm" type="button">الكارت السابق</button>
+          <button id="fcFlipBtn" class="btn btn-navy btn-sm" type="button">اقلب الكارت</button>
+          <button id="fcKnownBtn" class="btn btn-green btn-sm" type="button">حفظته تمام ✓</button>
+          <button id="fcNextBtn" class="btn btn-teal btn-sm" type="button">الكارت التالي</button>
+        </div>
+        <div id="fcProgressText" style="text-align:center;margin-top:10px;font-size:13px;font-weight:700;color:var(--muted);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2 ==================== -->
+  <section id="tab2" class="panel">
+    <div class="section-head">
+      <div>
+        <h2>المختبر البصري للمؤشرات وتغيّر الألوان (Validation &amp; Pyrogens)</h2>
+        <p>اضغط بين "قبل" و"بعد" في كل مؤشر لمشاهدة تغيّر اللون والحالة الفيزيائية فعلياً وتثبيتها بالذاكرة البصرية، بالإضافة لجدول المؤشرات البيولوجية الكامل.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="viAllBeforeBtn" class="btn btn-outline btn-sm" type="button">عرض الكل: قبل الاختبار</button>
+        <button id="viAllAfterBtn" class="btn btn-teal btn-sm" type="button">عرض الكل: بعد الاختبار</button>
+      </div>
+    </div>
+
+    <div id="viGrid" class="vi-grid"></div>
+
+    <div class="card" style="margin-top:18px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:15.5px;color:var(--navy);">جدول المؤشرات البيولوجية والفيزيائية المجمع (Master Validation Table)</h3>
+        <button id="bioQuizToggleBtn" class="btn btn-navy btn-sm" type="button">إخفاء الأسماء لاختبار نفسك</button>
+      </div>
+      <div id="bioTableWrap" class="bio-table-wrap"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3 ==================== -->
+  <section id="tab3" class="panel">
+    <div class="section-head">
+      <div>
+        <h2>خريطة الخلية البكتيرية التفاعلية للمضادات الحيوية والمقاومة (Lectures 7–11)</h2>
+        <p>اضغط على أي جزء في الخلية البكتيرية (أو من الأزرار أسفل الرسم) ليظهر لك فوراً كل الأدوية، الميكانيزم، الأجيال، وآليات المقاومة.</p>
+      </div>
+    </div>
+
+    <div class="cell-layout">
+      <div class="svg-card">
+        <svg class="cell-svg" viewBox="0 0 560 410" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive Bacterial Cell Target Map">
+          <defs>
+            <linearGradient id="cytoGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f0fdfa" />
+              <stop offset="100%" stop-color="#e0f2fe" />
+            </linearGradient>
+          </defs>
+
+          <!-- Outer Cell Wall (Hotspot 1) -->
+          <g class="hotspot active-zone" data-zone="cell_wall">
+            <rect x="24" y="28" width="512" height="330" rx="130" ry="130" fill="#fef3c7" stroke="#d97706" stroke-width="14" />
+            <text x="280" y="54" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e">1. CELL WALL (Peptidoglycan — PBPs / D-Ala-D-Ala)</text>
+          </g>
+
+          <!-- Inner Cell Membrane (Hotspot 2) -->
+          <g class="hotspot" data-zone="cell_membrane">
+            <rect x="46" y="62" width="468" height="270" rx="110" ry="110" fill="url(#cytoGrad)" stroke="#0f766e" stroke-width="9" />
+            <text x="280" y="84" text-anchor="middle" font-size="13" font-weight="800" fill="#115e59">2. CELL MEMBRANE (Polymyxins / Fungal Ergosterol)</text>
+          </g>
+
+          <!-- 30S Ribosome (Hotspot 3A) -->
+          <g class="hotspot" data-zone="ribosome_30s">
+            <ellipse cx="155" cy="158" rx="68" ry="30" fill="#dbeafe" stroke="#2563eb" stroke-width="3" />
+            <text x="155" y="154" text-anchor="middle" font-size="13" font-weight="900" fill="#1e3a8a">30S Ribosome</text>
+            <text x="155" y="172" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">AGs • Tetracyclines</text>
+          </g>
+
+          <!-- 50S Ribosome (Hotspot 3B) -->
+          <g class="hotspot" data-zone="ribosome_50s">
+            <ellipse cx="155" cy="232" rx="74" ry="34" fill="#e0e7ff" stroke="#4f46e5" stroke-width="3" />
+            <text x="155" y="228" text-anchor="middle" font-size="13" font-weight="900" fill="#312e81">50S Ribosome</text>
+            <text x="155" y="246" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4338ca">Chloram • Clinda • Macrolides</text>
+          </g>
+
+          <!-- DNA / RNA Nucleoid (Hotspot 4) -->
+          <g class="hotspot" data-zone="nucleic_acid">
+            <rect x="258" y="114" width="222" height="84" rx="22" fill="#fce7f3" stroke="#be185d" stroke-width="3" />
+            <path d="M278 145 Q300 125 322 145 T366 145 T410 145 T454 145" fill="none" stroke="#db2777" stroke-width="3" />
+            <path d="M278 153 Q300 173 322 153 T366 153 T410 153 T454 153" fill="none" stroke="#9d174d" stroke-width="2.5" />
+            <text x="369" y="132" text-anchor="middle" font-size="13" font-weight="900" fill="#831843">4. DNA / RNA Synthesis</text>
+            <text x="369" y="185" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9d174d">Quinolones • Rifampicin • Metronidazole • Antivirals</text>
+          </g>
+
+          <!-- Folic Acid Metabolic Pathway (Hotspot 5) -->
+          <g class="hotspot" data-zone="folic_acid">
+            <rect x="260" y="214" width="218" height="72" rx="18" fill="#dcfce7" stroke="#15803d" stroke-width="3" />
+            <text x="369" y="238" text-anchor="middle" font-size="13" font-weight="900" fill="#14532d">5. Folic Acid Pathway</text>
+            <text x="369" y="257" text-anchor="middle" font-size="11.5" font-weight="800" fill="#15803d">PABA → DHF → THF</text>
+            <text x="369" y="274" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">Sulfonamides + Trimethoprim</text>
+          </g>
+
+          <!-- Resistance Plasmid & Efflux Pump (Hotspot 6) -->
+          <g class="hotspot" data-zone="resistance">
+            <rect x="140" y="346" width="280" height="46" rx="16" fill="#fee2e2" stroke="#b91c1c" stroke-width="3" />
+            <text x="280" y="366" text-anchor="middle" font-size="12.5" font-weight="900" fill="#7f1d1d">6. Resistance &amp; HGT (R-Plasmid / Efflux / PBP2a)</text>
+            <text x="280" y="383" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991b1b">Click to inspect 4 Resistance Mechanisms + HGT</text>
+          </g>
+        </svg>
+
+        <div id="zonePills" class="zone-pills"></div>
+      </div>
+
+      <div id="zoneDetailCard" class="zone-detail-card"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4 ==================== -->
+  <section id="tab4" class="panel">
+    <div class="section-head">
+      <div>
+        <h2>الخُدع والاستثناءات والمقارنات الذهبية (PM502 High-Yield Traps)</h2>
+        <p>كل الأسئلة اللي بتلخبط في الامتحان في مكان واحد: رادار الـ Sporicidal، مطبّات الـ 11 محاضرة، وأشهر 7 جداول مقارنة.</p>
+      </div>
+      <div class="sub-tabs" style="margin:0;">
+        <button class="pill active" data-t4mode="radar" type="button">رادار مين Sporicidal؟</button>
+        <button class="pill" data-t4mode="traps" type="button">مطبّات الامتحان (17 مطب)</button>
+        <button class="pill" data-t4mode="comps" type="button">المقارنات الذهبية (7 جداول)</button>
+      </div>
+    </div>
+
+    <div id="t4RadarView">
+      <div class="sub-tabs" id="radarFilterPills">
+        <button class="pill active" data-rf="all" type="button">الكل (16)</button>
+        <button class="pill" data-rf="yes" type="button">Sporicidal ✓</button>
+        <button class="pill" data-rf="no" type="button">NOT Sporicidal ✗</button>
+        <button class="pill" data-rf="cond" type="button">حالات خاصة واستثناءات ⚡</button>
+      </div>
+      <div id="radarGrid" class="radar-grid"></div>
+    </div>
+
+    <div id="t4TrapsView" style="display:none;">
+      <input id="trapSearch" class="search-input" type="text" placeholder="ابحث في المطبّات (مثلاً: Penicillin, TSB, EtO, Lactic, MRSA, Fusidic, RPT)..." />
+      <div id="trapGrid" class="trap-grid"></div>
+    </div>
+
+    <div id="t4CompsView" style="display:none;">
+      <div id="compsWrap"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const STERILIZATION_CASES = [{"id": "sc1", "item": "Fixed oil vehicle for oily injection & soft paraffin ointment base", "category": "Anhydrous / Oily", "hint": "Moisture ruins it and steam cannot penetrate anhydrous oils.", "options": ["Hot Air Oven (Dry Heat: 160°C/2h, 170°C/1h, or 180°C/30 min)", "Autoclave (Moist Heat: 121°C for 15 min)", "Boiling in water (100°C for 30 min)", "UV Radiation (Non-ionizing)"], "answer": 0, "whyRight": "Dry heat penetrates anhydrous substances (oils, liquid/soft/hard paraffin, wool fat, beeswax, glycerol) without moisture damage.", "whyWrong": "Steam/autoclaving cannot penetrate oils or anhydrous bases, boiling misses spores and mixes water, and UV has poor surface-only penetration."}, {"id": "sc2", "item": "Glass vials & ampoules requiring complete Depyrogenation (endotoxin destruction)", "category": "Parenteral Glassware", "hint": "Standard moist heat does not reliably destroy bacterial endotoxins (pyrogens).", "options": ["Membrane Filtration (0.22 µm)", "High-Temperature Dry Heat (Hot Air Oven)", "Ethylene Oxide Gas", "Pasteurization (72°C for 15 sec)"], "answer": 1, "whyRight": "High dry-heat temperatures provide true Depyrogenation Capability, effectively destroying heat-stable bacterial endotoxins (pyrogens) on glass vials and ampoules.", "whyWrong": "Filtration does NOT remove endotoxins, EtO is low-temperature and does not depyrogenate, and pasteurization is not even sterilization."}, {"id": "sc3", "item": "Dusting powders (Talc & Kaolin) and Paraffin wound dressing", "category": "Powders & Dressings", "hint": "Heat transfers slowly due to trapped air, yet steam would cake or fail to penetrate.", "options": ["Autoclave (121°C / 15 min)", "Dry Heat Sterilization (Hot Air Oven)", "Glutaraldehyde 2% Immersion", "Tyndallization (100°C × 3 days)"], "answer": 1, "whyRight": "Dry heat penetrates anhydrous powders (talc, kaolin) and soft-paraffin-coated dressings without wetting or caking them.", "whyWrong": "Autoclaving, tyndallization, and liquid glutaraldehyde all involve moisture/liquids that destroy powders and cannot penetrate paraffin."}, {"id": "sc4", "item": "Prepacked disposable plastic syringes, catheters, transfusion sets & surgical gloves", "category": "Heat-Sensitive Disposables", "hint": "Must be sterilized cold INSIDE final sealed packaging for long shelf life.", "options": ["Hot Air Oven (170°C / 1 h)", "Gamma Rays (Ionizing Radiation from Cobalt-60, 25 kGy)", "Red Heat in Bunsen Flame", "Boiling in water (100°C / 30 min)"], "answer": 1, "whyRight": "Gamma irradiation (25 kGy from ⁶⁰Co) is a cold process with deep penetration that sterilizes prepacked heat-sensitive disposables inside their final sealed packaging with no residuals.", "whyWrong": "Dry heat melts plastics/rubber, red heat burns them, and boiling melts/wets them and fails to kill all spores."}, {"id": "sc5", "item": "Thermolabile liquid pharmaceutical solution (Infusions, Hormones, or Heat-Sensitive Vaccines)", "category": "Thermolabile Liquids", "hint": "Cannot tolerate heat; must physically remove microbes quickly from large liquid volumes.", "options": ["Filtration Sterilization (0.22 µm Membrane Filter)", "Autoclave (121°C / 15 min)", "Hot Air Oven (160°C / 2 h)", "Incineration"], "answer": 0, "whyRight": "Filtration is the preferred method for heat-sensitive liquids (infusions, hormones, vaccines); membrane filters offer high flow rate and zero medicament adsorption.", "whyWrong": "Thermal methods (autoclave, oven, incineration) denature and destroy thermolabile hormones, proteins, and vaccines."}, {"id": "sc6", "item": "Cholera Vaccine and Plague Vaccine (preserving antigenicity)", "category": "Bacterial Vaccines", "hint": "Mild moist heat below 100°C just enough to kill the organism without ruining antigens.", "options": ["Moist Heat <100°C Water Bath (Cholera: 56°C/1h; Plague: 55°C/15 min)", "Autoclave (121°C / 15 min)", "Hot Air Oven (180°C / 30 min)", "Flaming over Bunsen burner"], "answer": 0, "whyRight": "Heating at 56°C for 1 hour (Cholera) or 55°C for 15 minutes (Plague) kills the microbe while preserving its essential antigenicity.", "whyWrong": "Autoclaving, dry heat ovens, and flaming denature vaccine proteins and destroy antigenicity."}, {"id": "sc7", "item": "Microbiological nutrient broth, agar media, surgical dressings & biohazardous lab waste", "category": "Aqueous Media & Biohazard", "hint": "Gold-standard pressurized saturated steam method.", "options": ["Autoclaving (121°C/15 min U.S.P. or 115–116°C/30 min B.P.)", "Hot Air Oven (160°C / 2 h)", "UV Light inside hood", "Ethylene Oxide Gas"], "answer": 0, "whyRight": "Autoclaving rapidly kills bacteria, viruses, fungi, and tough spores in aqueous media and deeply penetrates dressings; it is also the gold standard for biohazardous waste.", "whyWrong": "Dry heat evaporates aqueous media and scorches fabrics; UV cannot penetrate liquids or wrapped packs; EtO is slow, toxic, and unsuitable for liquid media."}, {"id": "sc8", "item": "Delicate heat-sensitive lensed endoscopes, bronchoscopes, ENT & dialysis tools", "category": "Delicate Immersible Instruments", "hint": "Fully immersible in a 1–2% liquid chemical sterilant.", "options": ["Liquid Chemical Sterilization (1–2% Glutaraldehyde Immersion)", "Hot Air Oven (180°C / 30 min)", "Red Heat", "Pasteurization (62°C / 30 min)"], "answer": 0, "whyRight": "Immersing delicate lensed instruments in 1–2% glutaraldehyde provides high-level disinfection (10 min) and full sporicidal sterilization (3–10 hours) without heat damage.", "whyWrong": "Dry heat and red heat ruin delicate lenses and electronics; pasteurization does not sterilize instruments."}, {"id": "sc9", "item": "Thermolabile powders in rubber-capped vials & Eye drops in plastic bottles", "category": "Heat-Sensitive Packaged Items", "hint": "Powerful penetrating cold gas (mixed with CO₂ to prevent explosion).", "options": ["Ethylene Oxide (EtO) Gaseous Sterilization", "Boiling in water (100°C / 30 min)", "Hot Air Oven (170°C / 1 h)", "UV Light"], "answer": 0, "whyRight": "Ethylene oxide is a cold sporicidal gas with powerful penetration through rubber, plastics, paper, and fabrics—ideal for thermolabile vials and plastic eye-drop bottles.", "whyWrong": "Note the TRAP: EtO works on thermolabile powders in vials, though it CANNOT penetrate crystalline substances!"}, {"id": "sc10", "item": "Contaminated pathological material intended for disposal", "category": "Disposable Bio-Waste", "hint": "Complete destruction by burning—results in total loss of the article.", "options": ["Incineration (Dry Heat)", "Membrane Filtration", "Pasteurization", "Sintered Glass Filter"], "answer": 0, "whyRight": "Incineration completely destroys contaminated pathological material by burning and is used specifically for items meant to be disposed of.", "whyWrong": "Filtration is for liquids/gases only, and pasteurization does not sterilize or dispose of pathological waste."}, {"id": "sc11", "item": "Bacteriological inoculating loops, straight wires, forceps tips & metal spatulas", "category": "Small Lab Metal Tools", "hint": "Held directly in Bunsen flame until glowing.", "options": ["Red Heat (Dry Heat)", "Flaming (without redness)", "Formaldehyde Fumigation", "Tyndallization"], "answer": 0, "whyRight": "Red heat holds inoculating loops, straight wires, forceps tips, and spatulas in a Bunsen flame until red hot—simple and instantaneously effective.", "whyWrong": "Flaming is for glass slides/tube mouths/scalpels (without heating to redness); fumigation and tyndallization take hours/days."}, {"id": "sc12", "item": "Air in aseptic rooms, clean surfaces of biological safety cabinets & inoculation hoods", "category": "Air & Clean Surfaces", "hint": "Non-ionizing radiation causing thymine dimers (poor penetration, surface/air only).", "options": ["Ultraviolet (UV) Radiation (+ HEPA Filtration for air)", "Hot Air Oven", "Incineration", "Glutaraldehyde Immersion"], "answer": 0, "whyRight": "UV radiation is used to sterilize air in aseptic areas, water, vaccine production areas, and decontaminate clean inner surfaces of biosafety cabinets/hoods.", "whyWrong": "Remember UV's limitations: poor penetration, spores are highly resistant, and it harms human eyes and skin."}, {"id": "sc13", "item": "Fumigation of empty contaminated hospital rooms after infectious diseases", "category": "Room Fumigation", "hint": "Colorless irritating gas optimal at ~70% RH and ~22°C for 3–5 hours.", "options": ["Formaldehyde Gas Fumigation", "Autoclaving", "Red Heat", "Membrane Filtration"], "answer": 0, "whyRight": "Formaldehyde gas (at 60–80% / 70% RH and ~22°C for 3–5 hours) is a strong reducing and alkylating agent used for fumigating empty contaminated rooms.", "whyWrong": "TRAP: Make sure the room is clean of organic matter—organic matter causes formaldehyde to form protective coatings around microbes!"}, {"id": "sc14", "item": "Milk preservation to kill pathogens and extend usable life (NOT true sterilization)", "category": "Food / Dairy", "hint": "Mild moist heat below 100°C: Holding or Flash.", "options": ["Pasteurization (Holding: 62°C/30m→7°C or Flash: 72°C/15s→4°C)", "Autoclaving (121°C / 15 min)", "Gamma Irradiation (25 kGy)", "Ethylene Oxide"], "answer": 0, "whyRight": "Pasteurization uses mild heat (<100°C) to reduce microbial burden and prevent milk spoilage while keeping milk quality intact.", "whyWrong": "Pasteurization is NOT a true sterilization method because bacterial spores survive."}];
+  const NUMBER_FLASHCARDS = [{"id": "nf1", "cat": "Dry Heat", "front": "Hot Air Oven — 3 Standard Cycles", "back": "160°C for 2 hours (120 min)\n170°C for 1 hour (60 min)\n180°C for 30 minutes"}, {"id": "nf2", "cat": "Dry Heat", "front": "Infrared (IR) Conveyor Tunnel Oven", "back": "~180°C for ~17 minutes"}, {"id": "nf3", "cat": "Dry Heat", "front": "Glassware Pre-Drying Temp (before Dry Heat)", "back": "65°C (after washing with hot water & detergent and rinsing)"}, {"id": "nf4", "cat": "Moist Heat", "front": "Pasteurization: Holding vs Flash Method", "back": "Holding: 62°C for 30 min → cool to 7°C\nFlash: 72°C for 15 sec → rapid cool to 4°C"}, {"id": "nf5", "cat": "Moist Heat", "front": "Vaccine Sterilization (<100°C)", "back": "Cholera vaccine: 56°C for 1 hour\nPlague vaccine: 55°C for 15 minutes"}, {"id": "nf6", "cat": "Moist Heat", "front": "Boiling vs Single Steaming vs Tyndallization (100°C)", "back": "Boiling: 100°C for 30 min (Drinking water: 5 min)\nSteaming: 100°C for 90 min\nTyndallization: 100°C for 30 min × 3 consecutive days (incubate 37°C in between)"}, {"id": "nf7", "cat": "Moist Heat", "front": "Official Autoclave Conditions (B.P. vs U.S.P.)", "back": "B.P.: 115–116°C for 30 minutes\nU.S.P.: 121°C for 15 minutes"}, {"id": "nf8", "cat": "Moist Heat", "front": "Autoclave Capacities by Size", "back": "Benchtop: 16–40 L\nSmall-scale (universities): 20–300 L\nLarge-scale (hospitals): 500 to >1500 L"}, {"id": "nf9", "cat": "Moist Heat", "front": "TDP Fixed Reference Time", "back": "10 minutes (lowest temp killing all bacteria in a liquid suspension in 10 min)"}, {"id": "nf10", "cat": "Radiation & Chemical", "front": "Gamma Sterilization Source & Validated Dose", "back": "Cobalt-60 (⁶⁰Co) isotope — Validated medical device dose: 25 kGy (kilo-Gray)"}, {"id": "nf11", "cat": "Radiation & Chemical", "front": "Ethylene Oxide (EtO) Flammability Limit & Exposure", "back": ">3% in air is highly flammable & explosive (mixed with CO₂)\nExposure time: 1–4 hours"}, {"id": "nf12", "cat": "Radiation & Chemical", "front": "Formaldehyde Gas Optimal Conditions", "back": "Relative Humidity: ~70% (60–80%)\nTemperature: ~22°C\nCycle time: 3–5 hours"}, {"id": "nf13", "cat": "Radiation & Chemical", "front": "Glutaraldehyde Solution Concentration & Kill Times", "back": "1–2% immersion solution\n2% Glutaraldehyde: Bactericidal/Tuberculocidal/Viricidal in 10 min | Sporicidal in 3–10 hours"}, {"id": "nf14", "cat": "Validation & Filters", "front": "Witness Tube Melting Chemicals", "back": "Acetanilide: 115°C\nBenzoic acid: 121°C"}, {"id": "nf15", "cat": "Validation & Filters", "front": "Test Tablet Exact Composition", "back": "75% Starch + 24% Lactose + 1% Magnesium trisilicate"}, {"id": "nf16", "cat": "Validation & Filters", "front": "SCBI Spore Load & Incubation vs Rapid-Readout", "back": "10⁵ or 10⁶ spores (B. stearothermophilus 7953)\nStandard SCBI: 24–48 hours\nRapid-Readout (fluorescence): 1–3 hours"}, {"id": "nf17", "cat": "Validation & Filters", "front": "Filtration Challenge & Bacteria-Proof Test Numbers", "back": "Sterilizing filter: 0.22 µm (P. diminuta ~0.3×1.0 µm, ASTM F838)\nSerratia marcescens test: ≥0.5 atm pressure, 50 ml collected, 25°C for 5 days"}, {"id": "nf18", "cat": "Validation & Filters", "front": "Pharmacopeial Sterility Test Numbers", "back": "Membrane pore size: <0.45 µm (cut into 2 halves: FTM + TSB)\nIncubation time: 14 days (14+ days)"}, {"id": "nf19", "cat": "Aseptic & Pyrogens", "front": "Aseptic Area HVAC & LAF Exact Specs", "back": "HEPA: 99.97% efficiency at 0.3 µm\nLAF Airflow: 0.3–0.45 m/s\nAir Changes: 20–40 / hour\nTemp: 18–25°C | RH: 40–60%"}, {"id": "nf20", "cat": "Aseptic & Pyrogens", "front": "Gel-Clot LAL Test Incubation", "back": "37°C for 60 minutes (then invert tube to check intact gel clot)"}, {"id": "nf21", "cat": "Drugs & Antiseptics", "front": "Key Concentrations in Lectures 9 & 10", "back": "Formalin: 37% aqueous formaldehyde\nEthanol / IPA disinfectant: 70%\nSporicidal Ethanol: +1% HCl or H₂SO₄\nSeptrin D.S.: 800 mg SMX + 160 mg TMP"}];
+  const VISUAL_INDICATORS = [{"id": "vi1", "name": "Browne's Tube", "category": "Autoclave Chemical (Temp + Time)", "monitors": "Temperature + Exposure Time (121°C for 15 min)", "beforeLabel": "قبل التعقيم (Unsterilized)", "afterPassLabel": "بعد 121°C / 15 دقيقة (Sterilized ✓)", "beforeBg": "#dc2626", "beforeColor": "#ffffff", "beforeText": "RED DYE", "afterBg": "#15803d", "afterColor": "#ffffff", "afterText": "GREEN DYE ✓", "note": "Small sealed glass ampoule containing a red heat-sensitive dye that changes strictly to GREEN after 121°C for 15 min."}, {"id": "vi2", "name": "Test Tablet", "category": "Autoclave Chemical", "monitors": "Steam Sterilization Cycle (75% starch, 24% lactose, 1% Mg trisilicate)", "beforeLabel": "قبل التعقيم", "afterPassLabel": "بعد التعقيم ✓", "beforeBg": "#f8fafc", "beforeColor": "#0f172a", "beforeText": "WHITE & HARD", "afterBg": "#78350f", "afterColor": "#fef3c7", "afterText": "BROWN & GELATINOUS ✓", "note": "Composition is a favorite MCQ: 75% starch, 24% lactose, 1% magnesium trisilicate."}, {"id": "vi3", "name": "Klintex Paper", "category": "Autoclave Chemical (Temp + Steam)", "monitors": "Saturated Steam & Temperature", "beforeLabel": "قبل التعقيم", "afterPassLabel": "بعد التعقيم بالبخار ✓", "beforeBg": "#d6c5a3", "beforeColor": "#78716c", "beforeText": "COLORED COATING (HIDDEN)", "afterBg": "#f1f5f9", "afterColor": "#0f172a", "afterText": "AUTOCLAVED (BLACK)", "note": "Coated with thermochromic ink; colored coating disappears in saturated steam so 'Autoclaved' appears in black against a pale background."}, {"id": "vi4", "name": "Witness Tube", "category": "Autoclave Chemical (Temperature Only)", "monitors": "Target Temperature Attainment ONLY", "beforeLabel": "قبل الوصول للحرارة", "afterPassLabel": "عند 115°C (Acetanilide) أو 121°C (Benzoic acid)", "beforeBg": "#e2e8f0", "beforeColor": "#0f172a", "beforeText": "SOLID CRYSTALS", "afterBg": "#bae6fd", "afterColor": "#0369a1", "afterText": "MELTED LIQUID ✓", "note": "Sealed glass tube: Acetanilide melts at 115°C; Benzoic acid melts at 121°C."}, {"id": "vi5", "name": "Paper Strips (Sterip Tape)", "category": "Autoclave Chemical (Temp + Time)", "monitors": "Steam Sterilization Tape/Sticker", "beforeLabel": "قبل التعقيم", "afterPassLabel": "بعد التعقيم ✓", "beforeBg": "#fef3c7", "beforeColor": "#92400e", "beforeText": "NOT STERILIZED", "afterBg": "#1e293b", "afterColor": "#86efac", "afterText": "STERILE ✓", "note": "Adhesive tape/stickers changing color during sterilization to display the word 'STERILE'."}, {"id": "vi6", "name": "Hour-Glass Indicator", "category": "Autoclave Chemical (Temp + Time)", "monitors": "BOTH Temperature AND Exposure Time", "beforeLabel": "قبل التعقيم", "afterPassLabel": "بعد اكتمال الوقت والحرارة ✓", "beforeBg": "#fef08a", "beforeColor": "#854d0e", "beforeText": "SOLID IN UPPER BULB", "afterBg": "#eab308", "afterColor": "#ffffff", "afterText": "FLOWED TO LOWER BULB ✓", "note": "Two bulbs joined by a calibrated capillary constriction; solid melts at target temp and requires the exact exposure time to flow down."}, {"id": "vi7", "name": "SCBI (Steam Biological Indicator)", "category": "Biological Indicator (B. stearothermophilus)", "monitors": "Actual Spore Killing (Crush & incubate 24–48h)", "beforeLabel": "نجاح التعقيم — Sterile ✓", "afterPassLabel": "فشل التعقيم — NOT Sterile ✗", "beforeBg": "#7e22ce", "beforeColor": "#ffffff", "beforeText": "PURPLE / RED (SPORES KILLED ✓)", "afterBg": "#facc15", "afterColor": "#713f12", "afterText": "YELLOW / TURBID (VIABLE SPORES ✗)", "note": "Polycarbonate vial + polypropylene cap + crushable modified TSB ampoule + 10⁵–10⁶ spores (Cell Line 7953). YELLOW = FAILURE!"}, {"id": "vi8", "name": "Royce & Bowler's Sachet", "category": "Ethylene Oxide (EtO) Chemical Indicator", "monitors": "Lethal EtO Gas Concentration & Cycle Adequacy", "beforeLabel": "تركيز غاز غير كافٍ / فشل ✗", "afterPassLabel": "امتصاص تركيز قاتل من EtO ✓", "beforeBg": "#fde68a", "beforeColor": "#92400e", "beforeText": "NO / INCOMPLETE CHANGE ✗", "afterBg": "#0f766e", "afterColor": "#ffffff", "afterText": "COMPLETE COLOR CHANGE ✓", "note": "EtO penetrates plastic sachet film and reacts quantitatively with inner solution. Incomplete change flags low gas, poor evacuation, or short cycle."}, {"id": "vi9", "name": "LAL Gel-Clot Assay (37°C / 60 min)", "category": "Endotoxin Detection (Limulus polyphemus)", "monitors": "Qualitative / Semi-Quantitative LPS Detection", "beforeLabel": "خالي من السموم — Negative ✓", "afterPassLabel": "يحتوي على Endotoxin — Positive ✗", "beforeBg": "#e0f2fe", "beforeColor": "#0369a1", "beforeText": "LIQUID FLOWS ON INVERSION (NO CLOT)", "afterBg": "#1d4ed8", "afterColor": "#ffffff", "afterText": "FIRM INTACT GEL CLOT AT TOP ✗", "note": "Endotoxin activates proenzyme → clotting enzyme → cleaves Coagulogen into Coagulin → visible gel clot."}, {"id": "vi10", "name": "Chromogenic LAL Assay", "category": "Quantitative Endotoxin Assay", "monitors": "Exact Endotoxin Quantity (Factor C → B → Substrate)", "beforeLabel": "بدون Endotoxin", "afterPassLabel": "وجود Endotoxin (تركيز أعلى = أصفر أغمق)", "beforeBg": "#f8fafc", "beforeColor": "#64748b", "beforeText": "COLORLESS", "afterBg": "#eab308", "afterColor": "#422006", "afterText": "YELLOW COLOR (∝ LPS QUANTITY)", "note": "Endotoxin activates Factor C → Factor B → Pro-clotting enzyme → Clotting enzyme → chromogenic substrate (Yellow intensity ∝ endotoxin)."}, {"id": "vi11", "name": "Sterility Testing (FTM & TSB — 14 Days)", "category": "Finished Product Validation", "monitors": "Aerobic/Anaerobic Bacteria (FTM) & Fungi/Aerobes (TSB)", "beforeLabel": "المنتج معقّم ومطابق — Sterile ✓", "afterPassLabel": "تلوث ميكروبي — Non-Sterile ✗", "beforeBg": "#ecfdf5", "beforeColor": "#065f46", "beforeText": "CLEAR MEDIUM (NO TURBIDITY ✓)", "afterBg": "#fef3c7", "afterColor": "#92400e", "afterText": "TURBID MEDIUM (VIABLE GROWTH ✗)", "note": "Direct Inoculation or Membrane Filtration (<0.45 µm cut into 2 halves: 1 in FTM, 1 in TSB) incubated 14 days."}];
+  const BIO_INDICATORS = [{"method": "Moist Heat / Autoclave (121°C & 134°C)", "bio": "Geobacillus (Bacillus) stearothermophilus (ATCC 7953)", "phys": "Pressure/vacuum gauge & thermocouples"}, {"method": "Dry Heat (160°C)", "bio": "Bacillus subtilis var. niger", "phys": "Thermocouples (various load parts) & timer"}, {"method": "Ethylene Oxide (EtO)", "bio": "Bacillus subtilis var. niger (ATCC 9372)", "phys": "Pressure/vacuum gauge, thermocouples & hygrometer"}, {"method": "Vaporized Hydrogen Peroxide (VH₂O₂)", "bio": "Geobacillus stearothermophilus", "phys": "Cycle sensors & chemical strips"}, {"method": "Ionizing Radiation (Gamma)", "bio": "Bacillus pumilus & Micrococcus radiodurans", "phys": "Radiation dosimeter (Grays [Gy])"}, {"method": "Membrane Filtration (0.22 µm)", "bio": "Pseudomonas diminuta (ASTM F838) & Serratia marcescens", "phys": "Bubble point pressure technique"}];
+  const CELL_ZONES = {"cell_wall": {"title": "1. Cell Wall Synthesis Inhibitors (Peptidoglycan)", "arabicTitle": "مثبطات تصنيع جدار الخلية (الببتيدوجليكان)", "badge": "Bactericidal", "summary": "Peptidoglycan (alternating NAM & NAG polymers) is built in 3 stages: Cytoplasm → Cell Membrane → Periplasm. β-Lactams block Stage 3 cross-linking via PBPs (transpeptidase) and ONLY kill actively growing bacteria (cannot cut existing finished walls).", "groups": [{"name": "Penicillins (6-Aminopenicillanic acid) — 5 Subclasses", "details": ["1) Natural: Penicillin G (Benzylpenicillin) — Acid-labile, β-lactamase sensitive, parenteral ONLY, narrow (S. pyogenes, S. pneumoniae, N. meningitidis).", "2) Acid-Resistant: Penicillin V (Phenoxymethylpenicillin) — Acid-stable, ORAL for minor Gram+ cocci infections.", "3) Penicillinase-Resistant: Oxacillin — Bulky side chain sterically blocks penicillinase; narrow vs penicillinase-producing MSSA (NOT MRSA).", "4) Extended-Spectrum: Ampicillin & Amoxicillin (amino group crosses Gram- porins; acid-stable; Ampicillin covers Listeria/Enterococcus; Amoxicillin 1st-line for otitis media, rhinosinusitis, strep throat) + Carbenicillin (carboxyl group penetrates Pseudomonas aeruginosa porins).", "5) β-Lactamase Inhibitor + Penicillin: Clavulanic acid + Amoxicillin (Augmentin) & Sulbactam + Ampicillin (Unasyn/Sultamicillin) — decoy β-lactam ring blocks enzyme."]}, {"name": "Cephalosporins (7-Aminocephalosporanic acid) — Modified ring → higher β-lactamase stability", "details": ["1st Gen (Gram+ Specialists): Cefazolin (IV/IM), Cephalexin, Cefadroxil (Oral) — MSSA & Streptococci (cellulitis, pneumonia, endocarditis).", "2nd Gen (Expanded Gram- + Anaerobes): Cefoxitin, Cefaclor — URTIs (otitis media, sinusitis), LRTIs, surgical prophylaxis.", "3rd Gen (Potent Gram-): Ceftriaxone, Cefotaxime (Enterobacterales, H. influenzae, Neisseria, S. pneumoniae; sepsis, gonorrhea, LRTI) | Anti-pseudomonal: Ceftazidime & Cefoperazone.", "4th Gen (Broad + Anti-pseudomonal): Cefepime — combines 1st-gen Gram+ (MSSA) + 3rd-gen Gram- incl. P. aeruginosa (nosocomial pneumonia, complicated UTI, meningitis)."]}, {"name": "Carbapenems & Monobactams", "details": ["Carbapenems (3-hydroxyethylcarbapenemic acid): Imipenem (+ Cilastatin) & Meropenem — Ultra-broad: ESBL/AmpC Enterobacterales, P. aeruginosa, Acinetobacter, Gram+ cocci, B. fragilis anaerobes. Reserved for severe infections (GI rupture peritonitis).", "Monobactams (3-amino-4-methylmonobactamic acid): Aztreonam — Binds PBP3 in AEROBIC GRAM-NEGATIVE RODS ONLY (incl. P. aeruginosa); stable to most β-lactamases."]}, {"name": "Non-β-Lactam Cell Wall Inhibitors", "details": ["Vancomycin: Caps D-Ala-D-Ala ends so building blocks cannot cross-link → systemic Gram+ incl. MRSA (septicemia, endocarditis, bone/joint, meningitis).", "Cycloserine: Cyclic analog of D-alanine → competitively inhibits early-stage synthesis of D-Ala-D-Ala → drug-resistant TB."]}]}, "cell_membrane": {"title": "2. Cell Membrane Disruptors (Bacterial & Fungal)", "arabicTitle": "مضادات تعمل على غشاء الخلية (البكتيريا والفطريات)", "badge": "Membrane Leakage", "summary": "Disrupt the osmotic barrier of bacterial or fungal plasma membranes, causing lethal leakage of intracellular contents.", "groups": [{"name": "Bacterial Cell Membrane — Polymyxins (Narrow Gram-Negative ONLY)", "details": ["Members: Polymyxin B & Polymyxin E (Colistin).", "Target & Mechanism: Target Gram-negative outer LPS and cytoplasmic membrane phospholipids; competitively displace Mg²⁺ and Ca²⁺ from negatively charged phosphate groups → membrane disruption & cytoplasmic leakage.", "Topical/Ocular Uses: Skin ointment (+ Bacitracin + Neomycin); Eye drops for bacterial conjunctivitis (+ Trimethoprim); Ear drops for otitis externa (+ Neomycin + Hydrocortisone)."]}, {"name": "Fungal Cell Membrane — Polyenes & Azoles", "details": ["Amphotericin B (Polyene — Fungicidal): Binds ergosterol in fungal cell membrane → alters permeability → leakage of intracellular ions & macromolecules.", "Nystatin (Polyene): Specific action against Candida albicans (skin, mouth, digestive tract).", "Azoles (Ketoconazole, Clotrimazole, Miconazole, Fluconazole): Interfere with ergosterol synthesis and disrupt fungal membrane permeability barrier causing leakage."]}]}, "ribosome_30s": {"title": "3A. Protein Synthesis Inhibitors — 30S Ribosomal Subunit", "arabicTitle": "مثبطات تصنيع البروتين — وحدة الريبوسوم 30S", "badge": "70S Prokaryotic Ribosome (30S)", "summary": "Target the 30S subunit of bacterial 70S ribosomes (selective toxicity vs eukaryotic 80S).", "groups": [{"name": "Aminoglycosides (Broad-Spectrum — Mainly Gram-Negative Aerobes)", "details": ["Members: Streptomycin, Gentamicin, Tobramycin, Neomycin, Amikacin, Kanamycin.", "MOA: Bind 30S subunit → block transition during peptide bond formation & stop chain elongation.", "Streptomycin: Primary antitubercular drug (Mycobacterium tuberculosis) + Gram-negatives & some streptococci.", "Gentamicin: Most commonly used for Gram-negative aerobes (E. coli, Klebsiella, S. faecalis, Pseudomonas, Proteus) — sepsis, complicated UTIs, topical bacterial conjunctivitis.", "Tobramycin: Pseudomonas & some gentamicin-resistant organisms; hospital-acquired pneumonia, septicemia, and 0.3% ophthalmic drops (alone or + dexamethasone)."]}, {"name": "Tetracyclines (Broad-Spectrum — Bacteriostatic)", "details": ["Members: Tetracycline, Oxytetracycline, Chlortetracycline, Doxycycline, Minocycline.", "MOA: Bind 30S subunit → block aminoacyl-tRNA from attaching to the A-site on the mRNA–ribosome complex.", "Uses: 1st-line for Mycoplasma pneumoniae, Chlamydia trachomatis, Chlamydophila pneumoniae, Rickettsia spp. Also acne, cholera, brucellosis, plague, malaria, and syphilis."]}]}, "ribosome_50s": {"title": "3B. Protein Synthesis Inhibitors — 50S Ribosomal Subunit & Nitrofurans", "arabicTitle": "مثبطات تصنيع البروتين — وحدة الريبوسوم 50S والنيتروفيورانز", "badge": "70S Prokaryotic Ribosome (50S)", "summary": "Target the 50S ribosomal subunit to arrest peptidyl transfer, translocation, or peptide chain elongation.", "groups": [{"name": "Chloramphenicol (Broad-Spectrum — Bacteriostatic)", "details": ["MOA: Binds 50S subunit and inhibits the enzyme peptidyl transferase.", "Spectrum: Aerobic & anaerobic Gram+ and Gram- bacteria plus atypicals (Rickettsia, Chlamydia, Mycoplasma)."]}, {"name": "Clindamycin (Narrow-Spectrum — Bacteriostatic)", "details": ["MOA: Binds 50S subunit; prevents peptide bond formation and/or tRNA translocation from A-site to P-site.", "Uses: Skin & soft tissue infections — cellulitis, abscesses, impetigo, wound/bite infections."]}, {"name": "Macrolides (Broad-Spectrum — Bacteriostatic)", "details": ["Members: Erythromycin, Azithromycin (Zithromax), Clarithromycin.", "MOA: Bind 50S subunit and block peptide elongation.", "Key Clinical Note: Erythromycin is the clinical substitute in patients allergic to penicillin or other β-lactams."]}, {"name": "Nitrofurans (Broad-Spectrum)", "details": ["Members: Nitrofurazone (topical wounds) and Nitrofurantoin (urinary tract infections)."]}]}, "nucleic_acid": {"title": "4. Nucleic Acid Inhibitors (DNA / RNA) & Antivirals", "arabicTitle": "مثبطات الأحماض النووية (DNA / RNA) ومضادات الفيروسات", "badge": "DNA Gyrase / RNA Pol / Viral Pol", "summary": "Interfere with DNA supercoiling, DNA strand integrity, bacterial RNA transcription, or viral nucleic acid replication.", "groups": [{"name": "Quinolones (Synthetic, Broad-Spectrum, Bactericidal — Inhibit DNA Gyrase)", "details": ["1st Gen: Nalidixic acid, Cinoxacin → Gram-negative ONLY (NO Pseudomonas).", "2nd Gen: Norfloxacin, Ciprofloxacin, Enoxacin, Ofloxacin → Gram- (incl. Pseudomonas), some Gram+ (S. aureus), some atypicals.", "3rd Gen: Levofloxacin, Sparfloxacin, Moxifloxacin, Gemifloxacin → Extended Gram+ & atypical coverage.", "4th Gen: Trovafloxacin → Same as 3rd gen + broad anaerobic coverage."]}, {"name": "Rifamycins & Metronidazole", "details": ["Rifampicin (Rifampin): Binds β-subunit of bacterial RNA polymerase → blocks nascent RNA chain extension. Bactericidal vs M. tuberculosis; active orally; penetrates CSF well → tuberculous meningitis. Often combined (e.g., with erythromycin).", "Metronidazole (Antiprotozoal + Anti-anaerobic): Causes DNA strand breakage. Covers Trichomonas vaginalis, Entamoeba histolytica, Giardia lamblia + anaerobes (Bacteroides, Clostridia; abdominal surgery, pseudomembranous colitis)."]}, {"name": "Antiviral & Special Antifungal Nucleic Acid Drugs", "details": ["DNA synthesis: Cytarabine | Viral DNA polymerase: Acyclovir (HSV/VZV), Ganciclovir, Idoxuridine (topical HSV keratitis).", "Reverse Transcriptase (HIV): Zidovudine | Broad DNA/RNA: Ribavirin (Hep C, Influenza A/B; crosses BBB, huge Vd due to cellular uptake).", "Interferons (Chronic Hep B & C): Type I (IFN-α/β early antiviral), Type II (IFN-γ activates macrophages/NK), Type III (IFN-λ mucosal surfaces).", "Fungal RNA/Protein & Division: Flucytosine (RNA/protein metabolism) & Griseofulvin (disrupts fungal cell division)."]}]}, "folic_acid": {"title": "5. Microbial Metabolic Pathway Inhibitors (Folic Acid)", "arabicTitle": "مثبطات المسارات الأيضية (حمض الفوليك)", "badge": "Static Alone → Cidal Together!", "summary": "Sequential blockade of bacterial folic acid synthesis (PABA → DHF → THF) converts bacteriostatic monotherapy into bactericidal synergism.", "groups": [{"name": "Sulfonamides + Trimethoprim (Co-trimoxazole / Bactrim / Septrin D.S.)", "details": ["Sulfonamides: Synthetic structural analogues of PABA that competitively inhibit folic acid synthesis (broad-spectrum, bacteriostatic alone; enteric forms stay in GI vs systemic forms absorbed into tissues).", "Combination Effect: Pairing Sulfamethoxazole + Trimethoprim (Septrin D.S. = 800 mg SMX + 160 mg TMP) changes effect from BACTERIOSTATIC → BACTERICIDAL.", "Clinical Uses: Urinary tract infections (UTIs), bronchitis, and traveler's diarrhea."]}]}, "resistance": {"title": "6. Bacterial Resistance Mechanisms & Horizontal Gene Transfer", "arabicTitle": "آليات مقاومة البكتيريا ونقل الجينات الأفقي (HGT)", "badge": "Lecture 11 High-Yield", "summary": "Bacteria resist antimicrobials via 4 biochemical mechanisms and rapidly spread resistance genes horizontally (NOT vertical parent→offspring).", "groups": [{"name": "The 4 Biochemical Resistance Mechanisms", "details": ["1) Enzymatic Drug Inactivation: Degrading enzymes (β-lactamases destroy penicillins) & Altering enzymes (aminoglycoside-modifying enzymes chemically modify aminoglycosides).", "2) Target Site Modification: MRSA expresses altered PBP2a (PBP2') with low β-lactam affinity but intact catalytic function; rRNA mutations block macrolides & tetracyclines.", "3) Prevention of Intracellular Accumulation: Active Efflux Pumps (common in Gram-negatives; RND family = OMP + PAP + IMP) & Reduced Drug Uptake (altered outer membrane/cell wall).", "4) Alternate Metabolic Pathway: Bypassing the metabolic step blocked by the antimicrobial."]}, {"name": "Horizontal Gene Transfer (HGT) — 3 Pathways", "details": ["Transformation: Competent cell takes up free naked DNA from lysed cells → integrates into chromosome OR persists as plasmid.", "Transduction: Bacteriophage packages & delivers donor bacterial DNA → recombination → recombinant cell. Two types: Generalized (almost ANY gene) vs Specialized (specific genes near prophage site).", "Conjugation: Direct cell-to-cell R-plasmid (r genes) transfer via Sex pilus, Relaxosome, Transferosome & Type IV secretion system → both cells become New Donors (spreads much faster than mutation)."]}]}};
+  const SPORICIDAL_RADAR = [{"agent": "Autoclave (121°C / 15 min)", "status": "yes", "label": "Sporicidal ✓", "detail": "Pressurized saturated steam kills bacteria, viruses, fungi, and tough bacterial endospores rapidly."}, {"agent": "Hot Air Oven (160–180°C)", "status": "yes", "label": "Sporicidal ✓", "detail": "Destroys all microbes including spores AND endotoxins (depyrogenation)."}, {"agent": "Gamma Rays (25 kGy, ⁶⁰Co)", "status": "yes", "label": "Sporicidal ✓", "detail": "Ionizing radiation sterilizes sealed packages; note spores & viruses are most resistant so 25 kGy is validated."}, {"agent": "Ethylene Oxide & Formaldehyde Gas", "status": "yes", "label": "Sporicidal ✓", "detail": "Cold gaseous chemical sterilants with true sporicidal activity."}, {"agent": "Hydrogen Peroxide (H₂O₂)", "status": "yes", "label": "Sporicidal ✓", "detail": "Listed directly as a sporicidal oxidizing agent and cleanroom fogging agent."}, {"agent": "Glutaraldehyde (2% Solution)", "status": "yes", "label": "Sporicidal (3–10h) ✓", "detail": "Bactericidal/tuberculocidal/viricidal in 10 minutes; SPORICIDAL in 3 to 10 hours."}, {"agent": "Chlorine / Hypochlorites / Chloramines", "status": "yes", "label": "Can be Sporicidal ✓", "detail": "Denature proteins by disrupting disulfide bonds; can be sporicidal."}, {"agent": "Tyndallization (100°C/30m × 3 days)", "status": "yes", "label": "Eliminates Spores ✓", "detail": "Fractional steam-only process: Day 1 kills vegetative cells, 37°C germinates spores, Days 2 & 3 kill germinated cells."}, {"agent": "Boiling in Water (100°C / 30 min)", "status": "no", "label": "NOT Fully Sporicidal ✗", "detail": "Kills vegetative microbes and inactivates viruses EXCEPT some resistant bacterial endospores."}, {"agent": "Pasteurization (<100°C)", "status": "no", "label": "NOT Sterilization ✗", "detail": "Mild heat reducing microbes to prevent milk spoilage; spores survive."}, {"agent": "UV Radiation (Non-Ionizing)", "status": "no", "label": "Spores Highly Resistant ✗", "detail": "Most vegetative bacteria are susceptible, but bacterial spores are highly resistant and penetration is poor."}, {"agent": "Phenols & Phenolics", "status": "no", "label": "NOT Sporicidal ✗", "detail": "Bactericidal, fungicidal, virucidal, but generally NOT sporicidal; more active at acid pH."}, {"agent": "Ethanol 70% & Isopropanol (Plain)", "status": "cond", "label": "NOT Sporicidal (Unless +1% Acid) ⚡", "detail": "Plain ethanol/isopropanol do NOT kill endospores or naked viruses. TRAP: Ethyl alcohol + 1% HCl or H₂SO₄ CAN be used as sporicidal!"}, {"agent": "Iodine vs Iodophors (Betadine)", "status": "cond", "label": "Special Nuance ⚡", "detail": "Free iodine can be sporicidal, whereas milder iodophors (Betadine) take several minutes and are noted as not effective against bacterial endospores."}, {"agent": "Heavy Metals (Ag & Hg vs Selenium)", "status": "cond", "label": "Ag/Hg NO ✗ | Se Fungal Spores ✓", "detail": "Silver and Mercury are NOT sporicidal; Selenium kills fungi AND their spores (dandruff shampoos)."}, {"agent": "Quaternary Ammonium Compounds (Quats)", "status": "no", "label": "NOT Sporicidal ✗", "detail": "Strong vs Gram+, weaker vs Gram-; destroys fungi, amoebas, enveloped viruses, but NOT spores."}];
+  const EXAM_TRAPS = [{"tag": "Lecture 1 & 2", "title": "Dry Heat vs Moist Heat Mechanism Trap", "body": "Dry heat kills by OXIDATION of microbial proteins; Moist heat kills by COAGULATION & DENATURATION of proteins (releasing free -SH groups)."}, {"tag": "Lecture 2", "title": "TDT vs TDP Mix-Up Trap", "body": "TDT = Minimum TIME at a fixed temperature. TDP = Lowest TEMPERATURE that kills all bacteria in a fixed 10 MINUTES."}, {"tag": "Lecture 2", "title": "Pasteurization & Tyndallization Rules", "body": "Pasteurization is NOT sterilization (just spoilage prevention). Tyndallization works with STEAM heating ONLY (never dry heat)."}, {"tag": "Lecture 3", "title": "Filtration Dual Limitation Trap", "body": "Filtration does NOT kill microorganisms (it physically removes them mechanically) AND standard filters do NOT remove bacterial endotoxins!"}, {"tag": "Lecture 3", "title": "Depth Filters vs Membrane Filters", "body": "Ceramic, Glass, and Fibrous pads have pores LARGER than bacteria (trap microbes in long tortuous angled channels). Membrane filters have pores SMALLER than bacteria (no drug adsorption, single-use)."}, {"tag": "Lecture 3", "title": "EtO vs Crystals & Formaldehyde vs Organic Matter", "body": "EtO penetrates plastic/rubber/paper easily but CANNOT penetrate crystalline substances (and >3% in air explodes → mix with CO₂). Formaldehyde in presence of organic matter forms PROTECTIVE COATINGS around microbes!"}, {"tag": "Lecture 4", "title": "Why TSB Replaced Sabouraud's Medium", "body": "Trypticase Soya Broth (TSB) replaced Sabouraud's dextrose medium because TSB supports growth of BOTH fungi AND highly aerobic bacteria (such as Bacillus spp.). FTM detects aerobic + anaerobic bacteria."}, {"tag": "Lecture 4", "title": "Filtration Validation Does NOT Use Spores!", "body": "Unlike thermal/gas/radiation sterilization, liquid membrane filtration uses a tiny vegetative challenge bacterium: Pseudomonas diminuta (0.3×1.0 µm, ASTM F838) or red-pigmented Serratia marcescens."}, {"tag": "Lecture 4", "title": "SCBI Color Interpretation Trap", "body": "In Steam SCBIs: Purple/Red clear = STERILE (spores dead). YELLOW / Turbid = FAILURE (viable spores survived)! Don't confuse with Browne's tube (Red → Green = Sterile)."}, {"tag": "Lecture 5", "title": "Positive vs Negative Pressure in Cleanrooms", "body": "Standard aseptic filling rooms use POSITIVE pressure cascades (air flows outward from cleaner to less clean). NEGATIVE pressure sinks are used ONLY when handling toxic or pathogenic agents."}, {"tag": "Lecture 5", "title": "Aseptic Entry Slippers & Uniform Rule", "body": "Rubber slippers are worn in the preparation room and LEFT OUTSIDE the sterile changing room. Street clothes hang under a UV lamp. Touch ONLY the INSIDE surface of the sterile uniform (donning order: Trouser/Gown → Head Mask → Nose Mask → Shoe Covers → Surgical Gloves)."}, {"tag": "Lecture 6", "title": "RPT vs LAL Coverage Advantage", "body": "LAL/TAL detect Gram-negative bacterial endotoxins (LPS) ONLY. The Rabbit Pyrogen Test (RPT) detects BOTH bacterial endotoxins AND some non-endotoxin pyrogens."}, {"tag": "Lecture 8", "title": "Why Penicillin Cannot Dissolve an Existing Cell Wall", "body": "Penicillin has no enzymatic 'scissors' to cut already cross-linked bonds in finished peptidoglycan—it only jams PBPs during active growth so new wall cannot be stitched together."}, {"tag": "Lecture 8", "title": "Oxacillin vs Vancomycin (MSSA vs MRSA)", "body": "Oxacillin treats penicillinase-producing MSSA (steric hindrance via bulky side chain). MRSA has mutated PBP2a (PBP2') and requires Vancomycin (caps D-Ala-D-Ala)."}, {"tag": "Lecture 8", "title": "Aztreonam Ultra-Narrow Spectrum", "body": "Aztreonam (Monobactam) binds PBP3 and covers AEROBIC GRAM-NEGATIVE RODS ONLY (including Pseudomonas) — zero Gram+ or anaerobic coverage."}, {"tag": "Lecture 10", "title": "Lactic Acid Unique Preservative Role", "body": "Lactic acid is an efficient AERIAL BACTERICIDE when sprayed into an area to destroy airborne microorganisms (while Acetic = vegetables, Propionic = baking/cheese, Sorbic = bakery/drinks/dried fruits, Benzoic = foods/pharma/topical antifungal)."}, {"tag": "Lecture 10", "title": "Cidal + Cidal Paradox (Mutual Antagonism!)", "body": "Usually Cidal + Cidal = Synergistic. TRAP: Fusidic acid + some Penicillins are EACH bactericidal against S. aureus alone, yet show MUTUAL ANTAGONISM when combined! (Also Erythromycin + Lincosamides = antagonism)."}];
+  const GOLDEN_COMPS = [{"title": "1. Dry Heat vs. Moist Heat Sterilization", "headers": ["Feature", "Dry Heat (Hot Air Oven)", "Moist Heat (Autoclave)"], "rows": [["Mechanism of Killing", "Oxidation of microbial proteins", "Coagulation & denaturation of proteins (releases free -SH groups)"], ["Temp & Time", "Higher & longer (160°C/2h, 170°C/1h, 180°C/30m)", "Lower & faster (121°C/15m U.S.P.; 115–116°C/30m B.P.)"], ["Penetration Power", "Poor (low thermal conductivity of air)", "Deep penetration (high-pressure saturated steam)"], ["Depyrogenation", "YES (destroys endotoxins at high temp)", "NO (standard cycles do not reliably depyrogenate)"], ["Best Applications", "Glassware, oils, waxes, powders (talc/kaolin), paraffin dressing, all-glass syringes", "Aqueous media, broths, surgical dressings, gowns, tools, biohazardous waste"], ["Biological Indicator", "Bacillus subtilis var. niger", "Geobacillus stearothermophilus (ATCC 7953)"]]}, {"title": "2. Gamma Rays (Ionizing) vs. UV Light (Non-Ionizing)", "headers": ["Feature", "Gamma Rays (⁶⁰Co)", "Ultraviolet (UV) Light"], "rows": [["Atomic Effect", "Ionization (energy ≥ binding energy → expels electron)", "Excitation (lower energy → shifts electron to higher shell)"], ["Direct DNA Effect", "Direct DNA ionization/degradation", "Covalent Thymine Dimers inhibiting DNA replication"], ["Indirect Oxidizers", "Free radicals & H₂O₂", "H₂O₂ & Ozone (O₃)"], ["Penetration & Efficacy", "Deep penetration through sealed packs; high lethality (25 kGy)", "Poor penetration (surfaces/air only); spores highly resistant"], ["Main Uses", "Prepacked disposable syringes, sutures, catheters, gloves, vaccines", "Aseptic air, water, vaccine areas, inner surfaces of biosafety hoods"]]}, {"title": "3. The Four Bacterial Filter Types", "headers": ["Filter Type", "Composition", "Mechanism", "Advantages", "Disadvantages"], "rows": [["Sintered Ceramics (Candles)", "Porcelain", "Depth trapping (pores > bacteria, long irregular sharp turns)", "Reusable; autoclaved or hot air oven", "Leaking, medicament adsorption, hard to clean"], ["Sintered Glass", "Borosilicate glass", "Depth trapping within pores", "Reusable; easily cleaned", "Slow flow rate; clogs rapidly"], ["Fibrous Pads", "Compressed asbestos + cellulose", "Depth trapping within pores", "Clogs less; good for viscous solutions; autoclavable in holder", "Single-use; imparts alkalinity; sheds fibers; adsorbs drugs; breaks wet under pressure"], ["Membrane Filters", "Microporous plastics (PVC, nylon)", "Surface sieving (pores < bacteria)", "No passage of microbes; NO drug adsorption; high flow; sterility testing counts", "Single-use (discarded after once)"]]}, {"title": "4. Rabbit Pyrogen Test (RPT) vs. LAL / TAL Assays", "headers": ["Feature", "Rabbit Pyrogen Test (RPT)", "LAL / TAL Assays"], "rows": [["System & Source", "In vivo rabbits (IV ear vein after Sham Conditioning)", "In vitro amebocyte lysate: LAL (Limulus polyphemus) / TAL (Tachypleus)"], ["Scope of Detection", "Bacterial endotoxins AND some non-endotoxin pyrogens", "Gram-negative bacterial endotoxins (LPS) ONLY"], ["Principle / Readout", "Max temperature rise above rabbit's control temp", "Gel-clot (37°C/60m, invert tube), Chromogenic (Factor C → yellow), Turbidimetric"], ["Key Notes", "Depends on contaminant, dose, product, individual animal", "Discovered by Frederick Bang (1950s); fast & sensitive; subject to sample interference"]]}, {"title": "5. Aseptic Area Entry Zones (Black → Gray → White)", "headers": ["Zone", "Sterility Status", "Required Operator Actions"], "rows": [["1. Black Area", "Non-sterile", "Remove outer street shoes & clothing, swing legs over sill, don rubber slippers (preparation room: wash hands/face/feet with germicidal soap)"], ["2. Gray Area", "Intermediate (supplied with sterile air)", "Leave slippers outside; hang street clothes under UV lamp; cross bench; clean hands with 70% Alcohol; put on sterile hood & mask"], ["3. White Area", "Aseptic Zone", "Put on sterile white suit (touch ONLY inside surface: Trouser/Gown → Head Mask → Nose Mask → Shoe Covers → Surgical Gloves), sanitize with 70% Alcohol at every step → commence work"]]}, {"title": "6. Horizontal Gene Transfer: Transformation vs. Transduction vs. Conjugation", "headers": ["Mechanism", "DNA Source / Vector", "Cell Requirement", "Key Molecular Machinery / Subtypes"], "rows": [["Transformation", "Free (naked) DNA from lysed cells", "Competent bacterial cell", "Integrates into host chromosome OR persists as a plasmid"], ["Transduction", "Bacteriophage (bacterial virus)", "Donor + Recipient cell (phage-mediated)", "Generalized (almost ANY gene) vs. Specialized (genes near prophage site)"], ["Conjugation", "Mobile / Conjugative R-plasmid (r genes)", "Direct cell-to-cell contact (Donor + Recipient)", "Sex pilus, Relaxosome, Transferosome, Type IV secretion → both become New Donors (faster than mutation)"]]}, {"title": "7. Antimicrobial Drug Combinations: Synergism vs. Antagonism", "headers": ["Interaction", "Rule & Meaning", "Mechanisms / Classic Examples"], "rows": [["Synergism", "Bactericidal + Bactericidal (combined effect > either alone)", "1) Potentiation: Trimethoprim + Sulfonamides\n2) Assisted penetration: β-lactams + Aminoglycosides\n3) Protection from destruction: Clavulanic acid + Amoxicillin"], ["Antagonism", "Bactericidal + Bacteriostatic (mixture < more potent drug alone)", "• Fusidic acid + some Penicillins (mutual antagonism vs S. aureus even though BOTH are cidal alone!)\n• Erythromycin + Lincosamides"]]}];
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // ===== MAIN HUB TABS =====
+  document.querySelectorAll(".hub-tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      const target = tab.getAttribute("data-tab");
+      document.querySelectorAll(".hub-tab").forEach(function (t) { t.classList.remove("active"); });
+      document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
+      tab.classList.add("active");
+      document.getElementById(target).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  // ===== TAB 1: CASES & FLASHCARDS =====
+  const t1State = {
+    caseIdx: 0,
+    caseAnswers: {},
+    fcCat: "ALL",
+    fcIdx: 0,
+    fcFlipped: false,
+    fcKnown: {}
+  };
+
+  document.querySelectorAll("[data-t1mode]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const m = btn.getAttribute("data-t1mode");
+      document.querySelectorAll("[data-t1mode]").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("t1CasesView").style.display = m === "cases" ? "block" : "none";
+      document.getElementById("t1CardsView").style.display = m === "cards" ? "block" : "none";
+    });
+  });
+
+  function renderCase() {
+    const c = STERILIZATION_CASES[t1State.caseIdx];
+    const chosen = t1State.caseAnswers[c.id];
+    const answeredCount = Object.keys(t1State.caseAnswers).length;
+    let score = 0;
+    STERILIZATION_CASES.forEach(function (item) {
+      if (t1State.caseAnswers[item.id] === item.answer) score++;
+    });
+
+    document.getElementById("caseCounter").textContent = "Case " + (t1State.caseIdx + 1) + " / " + STERILIZATION_CASES.length;
+    document.getElementById("caseCat").textContent = c.category;
+    document.getElementById("caseScoreBadge").textContent = "Score: " + score + " / " + answeredCount;
+    document.getElementById("caseItemText").textContent = "Item to Sterilize: " + c.item;
+    const hintEl = document.getElementById("caseHintText");
+    hintEl.textContent = "Hint: " + c.hint;
+    hintEl.style.display = "none";
+
+    const optWrap = document.getElementById("caseOptionsWrap");
+    let oHtml = "";
+    c.options.forEach(function (opt, idx) {
+      let cls = "case-opt";
+      if (chosen !== undefined) {
+        if (idx === c.answer) cls += " correct";
+        else if (idx === chosen) cls += " wrong";
+      }
+      oHtml += '<button class="' + cls + '" data-copt="' + idx + '" type="button">' + String.fromCharCode(65 + idx) + ') ' + esc(opt) + '</button>';
+    });
+    optWrap.innerHTML = oHtml;
+
+    optWrap.querySelectorAll("[data-copt]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        t1State.caseAnswers[c.id] = Number(b.getAttribute("data-copt"));
+        renderCase();
+      });
+    });
+
+    const fb = document.getElementById("caseFeedbackWrap");
+    if (chosen !== undefined) {
+      const ok = chosen === c.answer;
+      fb.style.display = "block";
+      fb.innerHTML = '<div style="font-weight:900;color:' + (ok ? 'var(--green)' : 'var(--red)') + ';margin-bottom:5px;">'
+        + (ok ? "✓ Correct Choice!" : "✗ Not quite — Correct Method: " + esc(c.options[c.answer]))
+        + '</div>'
+        + '<div style="margin-bottom:4px;"><strong>Why it works:</strong> ' + esc(c.whyRight) + '</div>'
+        + '<div><strong>Why others fail / Exam trap:</strong> ' + esc(c.whyWrong) + '</div>';
+    } else {
+      fb.style.display = "none";
+    }
+  }
+
+  document.getElementById("showHintBtn").addEventListener("click", function () {
+    const el = document.getElementById("caseHintText");
+    el.style.display = el.style.display === "none" ? "block" : "none";
+  });
+  document.getElementById("prevCaseBtn").addEventListener("click", function () {
+    t1State.caseIdx = (t1State.caseIdx - 1 + STERILIZATION_CASES.length) % STERILIZATION_CASES.length;
+    renderCase();
+  });
+  document.getElementById("nextCaseBtn").addEventListener("click", function () {
+    t1State.caseIdx = (t1State.caseIdx + 1) % STERILIZATION_CASES.length;
+    renderCase();
+  });
+
+  // Flashcards logic
+  function getFilteredCards() {
+    if (t1State.fcCat === "ALL") return NUMBER_FLASHCARDS;
+    return NUMBER_FLASHCARDS.filter(function (f) { return f.cat === t1State.fcCat; });
+  }
+
+  function renderFcCats() {
+    const cats = ["ALL"];
+    NUMBER_FLASHCARDS.forEach(function (f) { if (cats.indexOf(f.cat) === -1) cats.push(f.cat); });
+    const wrap = document.getElementById("fcCatPills");
+    let h = "";
+    cats.forEach(function (cat) {
+      h += '<button class="pill' + (t1State.fcCat === cat ? " active" : "") + '" data-fcat="' + esc(cat) + '" type="button">'
+        + (cat === "ALL" ? "كل الأرقام (" + NUMBER_FLASHCARDS.length + ")" : esc(cat)) + '</button>';
+    });
+    wrap.innerHTML = h;
+    wrap.querySelectorAll("[data-fcat]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        t1State.fcCat = b.getAttribute("data-fcat");
+        t1State.fcIdx = 0;
+        t1State.fcFlipped = false;
+        renderFcCats();
+        renderFlashcard();
+      });
+    });
+  }
+
+  function renderFlashcard() {
+    const list = getFilteredCards();
+    if (t1State.fcIdx >= list.length) t1State.fcIdx = 0;
+    const fc = list[t1State.fcIdx];
+    const box = document.getElementById("flashcardBox");
+    box.className = "flashcard" + (t1State.fcFlipped ? " flipped" : "");
+    document.getElementById("fcCat").textContent = fc.cat + (t1State.fcKnown[fc.id] ? "  ✓ Mastered" : "");
+    document.getElementById("fcMain").textContent = t1State.fcFlipped ? fc.back : fc.front;
+    document.getElementById("fcTap").textContent = t1State.fcFlipped ? "اضغط للرجوع للسؤال" : "اضغط على الكارت لقلبه وعرض الأرقام الدقيقة";
+    const knownTotal = Object.keys(t1State.fcKnown).filter(function (k) { return t1State.fcKnown[k]; }).length;
+    document.getElementById("fcProgressText").textContent = "كارت " + (t1State.fcIdx + 1) + " من " + list.length + "  |  تم تثبيت: " + knownTotal + " / " + NUMBER_FLASHCARDS.length;
+  }
+
+  function toggleFlip() {
+    t1State.fcFlipped = !t1State.fcFlipped;
+    renderFlashcard();
+  }
+  document.getElementById("flashcardBox").addEventListener("click", toggleFlip);
+  document.getElementById("fcFlipBtn").addEventListener("click", toggleFlip);
+  document.getElementById("fcPrevBtn").addEventListener("click", function () {
+    const list = getFilteredCards();
+    t1State.fcIdx = (t1State.fcIdx - 1 + list.length) % list.length;
+    t1State.fcFlipped = false;
+    renderFlashcard();
+  });
+  document.getElementById("fcNextBtn").addEventListener("click", function () {
+    const list = getFilteredCards();
+    t1State.fcIdx = (t1State.fcIdx + 1) % list.length;
+    t1State.fcFlipped = false;
+    renderFlashcard();
+  });
+  document.getElementById("fcKnownBtn").addEventListener("click", function () {
+    const list = getFilteredCards();
+    const fc = list[t1State.fcIdx];
+    t1State.fcKnown[fc.id] = !t1State.fcKnown[fc.id];
+    renderFlashcard();
+  });
+
+  // ===== TAB 2: VISUAL INDICATORS LAB =====
+  const viState = {}; // id -> "before" | "after"
+  let bioQuizHidden = false;
+  const bioRevealed = {};
+
+  function renderVisualIndicators() {
+    const grid = document.getElementById("viGrid");
+    let h = "";
+    VISUAL_INDICATORS.forEach(function (v) {
+      const mode = viState[v.id] || "before";
+      const bg = mode === "before" ? v.beforeBg : v.afterBg;
+      const col = mode === "before" ? v.beforeColor : v.afterColor;
+      const txt = mode === "before" ? v.beforeText : v.afterText;
+      h += '<div class="vi-card">'
+        + '<div class="vi-head"><div class="vi-title">' + esc(v.name) + '</div><div class="vi-cat">' + esc(v.category) + '</div></div>'
+        + '<div class="vi-preview" style="background:' + bg + ';color:' + col + ';">' + esc(txt) + '</div>'
+        + '<div class="vi-toggle-row">'
+        + '<button class="vi-toggle' + (mode === "before" ? " active" : "") + '" data-vi="' + v.id + '" data-vimode="before" type="button">' + esc(v.beforeLabel) + '</button>'
+        + '<button class="vi-toggle' + (mode === "after" ? " active" : "") + '" data-vi="' + v.id + '" data-vimode="after" type="button">' + esc(v.afterLabel) + '</button>'
+        + '</div>'
+        + '<div class="vi-note"><strong>Monitors:</strong> ' + esc(v.monitors) + '<br>' + esc(v.note) + '</div>'
+        + '</div>';
+    });
+    grid.innerHTML = h;
+    grid.querySelectorAll("[data-vi]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        viState[btn.getAttribute("data-vi")] = btn.getAttribute("data-vimode");
+        renderVisualIndicators();
+      });
+    });
+  }
+
+  document.getElementById("viAllBeforeBtn").addEventListener("click", function () {
+    VISUAL_INDICATORS.forEach(function (v) { viState[v.id] = "before"; });
+    renderVisualIndicators();
+  });
+  document.getElementById("viAllAfterBtn").addEventListener("click", function () {
+    VISUAL_INDICATORS.forEach(function (v) { viState[v.id] = "after"; });
+    renderVisualIndicators();
+  });
+
+  function renderBioTable() {
+    let h = '<table class="clean-table"><thead><tr><th>Sterilization Method</th><th>Biological Indicator / Challenge Organism</th><th>Physical / Instrumental Indicator</th></tr></thead><tbody>';
+    BIO_INDICATORS.forEach(function (row, idx) {
+      const hidden = bioQuizHidden && !bioRevealed[idx];
+      h += '<tr>'
+        + '<td style="font-weight:800;color:var(--navy);">' + esc(row.method) + '</td>'
+        + '<td>' + (hidden
+          ? '<button class="btn btn-outline btn-sm" data-biorev="' + idx + '" type="button">اضغط لكشف الميكروب</button>'
+          : '<strong style="color:var(--teal-dark);">' + esc(row.bio) + '</strong>') + '</td>'
+        + '<td>' + esc(row.phys) + '</td>'
+        + '</tr>';
+    });
+    h += '</tbody></table>';
+    const wrap = document.getElementById("bioTableWrap");
+    wrap.innerHTML = h;
+    wrap.querySelectorAll("[data-biorev]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        bioRevealed[Number(b.getAttribute("data-biorev"))] = true;
+        renderBioTable();
+      });
+    });
+  }
+
+  document.getElementById("bioQuizToggleBtn").addEventListener("click", function () {
+    bioQuizHidden = !bioQuizHidden;
+    Object.keys(bioRevealed).forEach(function (k) { delete bioRevealed[k]; });
+    this.textContent = bioQuizHidden ? "إظهار كل أسماء الميكروبات" : "إخفاء الأسماء لاختبار نفسك";
+    renderBioTable();
+  });
+
+  // ===== TAB 3: INTERACTIVE BACTERIAL CELL MAP =====
+  let activeZone = "cell_wall";
+  const zoneLabels = [
+    ["cell_wall", "1. Cell Wall"],
+    ["cell_membrane", "2. Cell Membrane"],
+    ["ribosome_30s", "3A. 30S Ribosome"],
+    ["ribosome_50s", "3B. 50S Ribosome"],
+    ["nucleic_acid", "4. DNA / RNA & Antivirals"],
+    ["folic_acid", "5. Folic Acid"],
+    ["resistance", "6. Resistance & HGT"]
+  ];
+
+  function renderCellMap() {
+    document.querySelectorAll(".hotspot").forEach(function (g) {
+      g.classList.toggle("active-zone", g.getAttribute("data-zone") === activeZone);
+    });
+
+    const pWrap = document.getElementById("zonePills");
+    let ph = "";
+    zoneLabels.forEach(function (pair) {
+      ph += '<button class="pill' + (activeZone === pair[0] ? " active" : "") + '" data-zpill="' + pair[0] + '" type="button">' + esc(pair[1]) + '</button>';
+    });
+    pWrap.innerHTML = ph;
+    pWrap.querySelectorAll("[data-zpill]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        activeZone = b.getAttribute("data-zpill");
+        renderCellMap();
+      });
+    });
+
+    const z = CELL_ZONES[activeZone];
+    let dh = '<div class="zd-header">'
+      + '<div class="zd-title-ar">' + esc(z.arabicTitle) + '</div>'
+      + '<span class="zd-badge">' + esc(z.badge) + '</span>'
+      + '</div>'
+      + '<div class="zd-title-en">' + esc(z.title) + '</div>'
+      + '<div class="zd-summary">' + esc(z.summary) + '</div>';
+
+    z.groups.forEach(function (g) {
+      dh += '<div class="zd-group"><h4>' + esc(g.name) + '</h4><ul>';
+      g.details.forEach(function (d) { dh += '<li>' + esc(d) + '</li>'; });
+      dh += '</ul></div>';
+    });
+    document.getElementById("zoneDetailCard").innerHTML = dh;
+  }
+
+  document.querySelectorAll(".hotspot").forEach(function (g) {
+    g.addEventListener("click", function () {
+      activeZone = g.getAttribute("data-zone");
+      renderCellMap();
+    });
+  });
+
+  // ===== TAB 4: RADAR, TRAPS & COMPARISONS =====
+  let radarFilter = "all";
+
+  document.querySelectorAll("[data-t4mode]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const m = btn.getAttribute("data-t4mode");
+      document.querySelectorAll("[data-t4mode]").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("t4RadarView").style.display = m === "radar" ? "block" : "none";
+      document.getElementById("t4TrapsView").style.display = m === "traps" ? "block" : "none";
+      document.getElementById("t4CompsView").style.display = m === "comps" ? "block" : "none";
+    });
+  });
+
+  function renderRadar() {
+    const items = SPORICIDAL_RADAR.filter(function (x) { return radarFilter === "all" || x.status === radarFilter; });
+    let h = "";
+    items.forEach(function (x) {
+      h += '<div class="radar-card r-' + x.status + '">'
+        + '<div class="radar-top"><div class="radar-name">' + esc(x.agent) + '</div>'
+        + '<span class="r-pill r-pill-' + x.status + '">' + esc(x.label) + '</span></div>'
+        + '<div class="radar-detail">' + esc(x.detail) + '</div>'
+        + '</div>';
+    });
+    document.getElementById("radarGrid").innerHTML = h;
+  }
+
+  document.querySelectorAll("[data-rf]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      radarFilter = b.getAttribute("data-rf");
+      document.querySelectorAll("[data-rf]").forEach(function (x) { x.classList.remove("active"); });
+      b.classList.add("active");
+      renderRadar();
+    });
+  });
+
+  function renderTraps() {
+    const q = (document.getElementById("trapSearch").value || "").trim().toLowerCase();
+    const list = EXAM_TRAPS.filter(function (t) {
+      if (!q) return true;
+      return (t.title + " " + t.body + " " + t.tag).toLowerCase().indexOf(q) !== -1;
+    });
+    let h = "";
+    if (list.length === 0) {
+      h = '<div class="card" style="text-align:center;color:var(--muted);">لا توجد مطبّات مطابقة لكلمة البحث.</div>';
+    } else {
+      list.forEach(function (t) {
+        h += '<div class="trap-card">'
+          + '<span class="trap-tag">' + esc(t.tag) + '</span>'
+          + '<div class="trap-title">' + esc(t.title) + '</div>'
+          + '<div class="trap-body">' + esc(t.body) + '</div>'
+          + '</div>';
+      });
+    }
+    document.getElementById("trapGrid").innerHTML = h;
+  }
+  document.getElementById("trapSearch").addEventListener("input", renderTraps);
+
+  function renderComps() {
+    let h = "";
+    GOLDEN_COMPS.forEach(function (c) {
+      h += '<div class="comp-card"><h3>' + esc(c.title) + '</h3><div class="bio-table-wrap"><table class="clean-table"><thead><tr>';
+      c.headers.forEach(function (hd) { h += '<th>' + esc(hd) + '</th>'; });
+      h += '</tr></thead><tbody>';
+      c.rows.forEach(function (r) {
+        h += '<tr>';
+        r.forEach(function (cell, i) {
+          h += '<td style="' + (i === 0 ? "font-weight:800;color:var(--navy);" : "") + 'white-space:pre-line;">' + esc(cell) + '</td>';
+        });
+        h += '</tr>';
+      });
+      h += '</tbody></table></div></div>';
+    });
+    document.getElementById("compsWrap").innerHTML = h;
+  }
+
+  // ===== INITIALIZE ALL MODULES =====
+  renderCase();
+  renderFcCats();
+  renderFlashcard();
+  renderVisualIndicators();
+  renderBioTable();
+  renderCellMap();
+  renderRadar();
+  renderTraps();
+  renderComps();
+})();
+</script>
+</body>
+</html>
